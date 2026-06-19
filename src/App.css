@@ -1,0 +1,195 @@
+/* ============================
+   말메 AI — 기본 레이아웃 스타일
+   ============================ */
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo',
+    'Noto Sans KR', sans-serif;
+  background-color: #0f0f0f;
+  color: #f0f0f0;
+  min-height: 100dvh;
+}
+
+/* 전체 앱 래퍼 */
+.app-container {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  max-width: 480px;
+  margin: 0 auto;
+  position: relative;
+}
+
+/* 상단 헤더 */
+.app-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px;
+  border-bottom: 1px solid #1e1e1e;
+}
+
+.app-logo {
+  font-size: 20px;
+  font-weight: 700;
+  color: #a78bfa;
+  letter-spacing: -0.5px;
+}
+
+.header-actions {
+  display: flex;
+  gap: 4px;
+}
+
+.icon-btn {
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: #aaa;
+  padding: 8px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.15s;
+}
+
+.icon-btn:hover {
+  background: #1e1e1e;
+  color: #f0f0f0;
+}
+
+/* 메인 콘텐츠 */
+.app-main {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 24px 120px;
+}
+
+/* 빈 상태 */
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  text-align: center;
+}
+
+.empty-icon {
+  color: #3f3f46;
+  margin-bottom: 8px;
+}
+
+.empty-title {
+  font-size: 20px;
+  font-weight: 600;
+  color: #d4d4d8;
+}
+
+.empty-desc {
+  font-size: 15px;
+  color: #71717a;
+  line-height: 1.6;
+}
+
+.start-btn {
+  margin-top: 16px;
+  background: #a78bfa;
+  color: #0f0f0f;
+  border: none;
+  border-radius: 24px;
+  padding: 12px 28px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: opacity 0.15s;
+}
+
+.start-btn:hover {
+  opacity: 0.85;
+}
+
+/* FAB — 음성 캡처 버튼 */
+.fab-wrapper {
+  position: fixed;
+  bottom: 72px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 10;
+}
+
+.fab {
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  background: #a78bfa;
+  color: #0f0f0f;
+  border: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 24px rgba(167, 139, 250, 0.45);
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+
+.fab:hover {
+  transform: scale(1.06);
+  box-shadow: 0 6px 32px rgba(167, 139, 250, 0.6);
+}
+
+.fab:active {
+  transform: scale(0.96);
+}
+
+/* 하단 탭바 */
+.bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100%;
+  max-width: 480px;
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  background: #161616;
+  border-top: 1px solid #1e1e1e;
+  padding: 8px 0 env(safe-area-inset-bottom, 8px);
+}
+
+.nav-item {
+  background: none;
+  border: none;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  color: #52525b;
+  font-size: 11px;
+  padding: 6px 20px;
+  border-radius: 8px;
+  transition: color 0.15s;
+}
+
+.nav-item.active {
+  color: #a78bfa;
+}
+
+.nav-item:hover {
+  color: #d4d4d8;
+}
+
+/* FAB 영역 spacer */
+.nav-spacer {
+  width: 72px;
+}

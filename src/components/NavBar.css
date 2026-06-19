@@ -1,0 +1,92 @@
+/* ============================
+   말메 AI — 하단 탭바 내비게이션
+   ============================ */
+
+.navbar {
+  position: fixed;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100%;
+  max-width: 480px;
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  background: #161616;
+  border-top: 1px solid #1e1e1e;
+  padding: 8px 0 env(safe-area-inset-bottom, 8px);
+  z-index: 50;
+}
+
+/* 태블릿/PC에서도 모바일과 같은 하단 바 유지 */
+@media (min-width: 600px) {
+  .navbar {
+    max-width: 600px;
+  }
+}
+
+/* ── 탭 버튼 ── */
+.navbar-tab {
+  background: none;
+  border: none;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  color: #52525b;
+  padding: 6px 24px;
+  border-radius: 10px;
+  transition: color 0.15s;
+  font-family: inherit;
+  flex: 1;
+}
+
+.navbar-tab:hover {
+  color: #d4d4d8;
+}
+
+.navbar-tab.active {
+  color: #a78bfa;
+}
+
+.navbar-tab-label {
+  font-size: 11px;
+  font-weight: 500;
+}
+
+/* ── 중앙 FAB 영역 ── */
+.navbar-fab-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  /* 탭바보다 위로 솟아오름 */
+  margin-top: -20px;
+}
+
+.navbar-fab {
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #8B5CF6, #EC4899);
+  color: #fff;
+  border: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 20px rgba(139, 92, 246, 0.5);
+  transition: transform 0.15s, box-shadow 0.15s;
+  /* 탭바 border-top이 FAB 뒤로 가도록 */
+  position: relative;
+  z-index: 1;
+}
+
+.navbar-fab:hover {
+  transform: scale(1.08);
+  box-shadow: 0 6px 28px rgba(139, 92, 246, 0.65);
+}
+
+.navbar-fab:active {
+  transform: scale(0.96);
+}

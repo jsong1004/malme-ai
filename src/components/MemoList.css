@@ -1,0 +1,809 @@
+/* ============================
+   말메 AI — 메모 목록 화면 스타일
+   ============================ */
+
+/* ── 전체 컨테이너 ── */
+.ml-container {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  background: #0f0f0f;
+  padding-bottom: 120px; /* FAB + 탭바 여백 */
+}
+
+/* ── 검색바 ── */
+.ml-search-wrap {
+  padding: 14px 16px 10px;
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: #0f0f0f;
+  border-bottom: 1px solid #1a1a1a;
+}
+
+.ml-search-inner {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.ml-search-icon {
+  position: absolute;
+  left: 12px;
+  color: #71717a;
+  pointer-events: none;
+  flex-shrink: 0;
+}
+
+.ml-search-input {
+  width: 100%;
+  background: #1a1a1a;
+  border: 1.5px solid #2e2e3e;
+  border-radius: 14px;
+  padding: 10px 36px 10px 38px;
+  font-size: 14px;
+  color: #f0f0f0;
+  font-family: inherit;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+.ml-search-input::placeholder {
+  color: #52525b;
+}
+
+.ml-search-input:focus {
+  border-color: #8B5CF6;
+  box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.12);
+}
+
+/* 검색 input type=search 기본 아이콘 제거 */
+.ml-search-input::-webkit-search-cancel-button,
+.ml-search-input::-webkit-search-decoration {
+  -webkit-appearance: none;
+  display: none;
+}
+
+.ml-search-clear {
+  position: absolute;
+  right: 10px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: #71717a;
+  padding: 4px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: color 0.15s, background 0.15s;
+}
+
+.ml-search-clear:hover {
+  color: #d4d4d8;
+  background: #2e2e3e;
+}
+
+/* ── 카테고리 탭 ── */
+.ml-category-scroll {
+  display: flex;
+  gap: 8px;
+  padding: 10px 16px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  background: #0f0f0f;
+}
+
+.ml-category-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+.ml-category-tab {
+  flex-shrink: 0;
+  background: #1a1a1a;
+  border: 1.5px solid #2e2e2e;
+  border-radius: 20px;
+  padding: 6px 14px;
+  font-size: 13px;
+  font-weight: 500;
+  color: #71717a;
+  cursor: pointer;
+  transition: all 0.2s;
+  font-family: inherit;
+  white-space: nowrap;
+}
+
+.ml-category-tab:hover {
+  color: #d4d4d8;
+  border-color: #3f3f46;
+}
+
+.ml-category-tab.active {
+  font-weight: 600;
+}
+
+/* ── 메인 영역 ── */
+.ml-main {
+  flex: 1;
+  padding: 4px 16px 16px;
+}
+
+/* ── 상태 중앙 정렬 ── */
+.ml-status-center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 80px 24px;
+}
+
+.ml-loading-icon {
+  color: #8B5CF6;
+}
+
+.ml-error-icon {
+  color: #f87171;
+}
+
+.ml-status-text {
+  font-size: 14px;
+  color: #71717a;
+  text-align: center;
+}
+
+/* ── 빈 상태 ── */
+.ml-empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 72px 24px;
+  text-align: center;
+}
+
+.ml-empty-icon {
+  color: #3f3f46;
+  margin-bottom: 4px;
+}
+
+.ml-empty-title {
+  font-size: 18px;
+  font-weight: 600;
+  color: #d4d4d8;
+}
+
+.ml-empty-desc {
+  font-size: 14px;
+  color: #71717a;
+  line-height: 1.65;
+}
+
+.ml-empty-hint {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 4px;
+  font-size: 13px;
+  color: #52525b;
+}
+
+.ml-empty-reset-btn {
+  margin-top: 12px;
+  background: none;
+  border: 1.5px solid #3f3f46;
+  border-radius: 20px;
+  padding: 8px 20px;
+  font-size: 13px;
+  color: #a78bfa;
+  cursor: pointer;
+  font-family: inherit;
+  transition: all 0.2s;
+}
+
+.ml-empty-reset-btn:hover {
+  background: rgba(167, 139, 250, 0.1);
+  border-color: #8B5CF6;
+}
+
+/* ── 결과 수 ── */
+.ml-result-count {
+  font-size: 12px;
+  color: #52525b;
+  padding: 8px 2px 10px;
+}
+
+/* ── 메모 그리드 ── */
+.ml-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+
+/* 태블릿: 2열 */
+@media (min-width: 600px) {
+  .ml-container {
+    max-width: 900px;
+    margin: 0 auto;
+  }
+
+  .ml-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+/* PC: 3열 */
+@media (min-width: 960px) {
+  .ml-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+/* ── 메모 카드 ── */
+.ml-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background: #161616;
+  border: 1.5px solid #232323;
+  border-radius: 16px;
+  padding: 16px;
+  cursor: pointer;
+  text-align: left;
+  width: 100%;
+  font-family: inherit;
+  transition: border-color 0.2s, transform 0.15s, box-shadow 0.2s;
+  color: inherit;
+}
+
+.ml-card:hover {
+  border-color: rgba(139, 92, 246, 0.45);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+  transform: translateY(-1px);
+}
+
+.ml-card:active {
+  transform: translateY(0);
+  box-shadow: none;
+}
+
+.ml-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.ml-card-category {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.ml-card-date {
+  font-size: 11px;
+  color: #52525b;
+}
+
+.ml-card-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: #e4e4e7;
+  line-height: 1.4;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.ml-card-preview {
+  font-size: 13px;
+  color: #71717a;
+  line-height: 1.55;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.ml-card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 2px;
+  gap: 8px;
+}
+
+.ml-card-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  flex: 1;
+  min-width: 0;
+}
+
+.ml-card-tag {
+  font-size: 11px;
+  color: #6B7280;
+  background: #1f1f1f;
+  border: 1px solid #2e2e2e;
+  border-radius: 10px;
+  padding: 2px 7px;
+  white-space: nowrap;
+}
+
+.ml-card-duration {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 11px;
+  color: #52525b;
+  flex-shrink: 0;
+}
+
+/* ── 하이라이트 ── */
+.ml-highlight {
+  background: rgba(139, 92, 246, 0.3);
+  color: #c4b5fd;
+  border-radius: 2px;
+  padding: 0 1px;
+  font-style: normal;
+}
+
+/* ── 스피너 ── */
+@keyframes ml-spin {
+  to { transform: rotate(360deg); }
+}
+
+.ml-spin {
+  animation: ml-spin 0.7s linear infinite;
+}
+
+/* ─────────────────────────────────────────────
+   메모 상세 모달
+───────────────────────────────────────────── */
+.ml-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.72);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  z-index: 100;
+  padding: 0;
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  animation: ml-backdrop-in 0.2s ease;
+}
+
+@keyframes ml-backdrop-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.ml-modal {
+  width: 100%;
+  max-width: 600px;
+  max-height: 92dvh;
+  background: #161616;
+  border: 1.5px solid #2e2e3e;
+  border-radius: 24px 24px 0 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  animation: ml-modal-slide-in 0.28s cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+@keyframes ml-modal-slide-in {
+  from { transform: translateY(60px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+/* 태블릿/PC: 중앙 카드형 */
+@media (min-width: 600px) {
+  .ml-modal-backdrop {
+    align-items: center;
+    padding: 24px;
+  }
+
+  .ml-modal {
+    border-radius: 20px;
+    max-height: 80dvh;
+  }
+}
+
+.ml-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 18px 0;
+  flex-shrink: 0;
+}
+
+.ml-modal-category-badge {
+  font-size: 12px;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 20px;
+  letter-spacing: 0.02em;
+}
+
+.ml-modal-header-actions {
+  display: flex;
+  gap: 4px;
+}
+
+.ml-modal-icon-btn {
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: #71717a;
+  padding: 7px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.15s;
+  font-family: inherit;
+}
+
+.ml-modal-icon-btn:hover {
+  background: #2e2e3e;
+  color: #d4d4d8;
+}
+
+.ml-modal-icon-btn.danger:hover {
+  background: rgba(239, 68, 68, 0.15);
+  color: #f87171;
+}
+
+.ml-modal-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px 20px 20px;
+  scrollbar-width: thin;
+  scrollbar-color: #2e2e3e transparent;
+}
+
+.ml-modal-body::-webkit-scrollbar {
+  width: 4px;
+}
+
+.ml-modal-body::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.ml-modal-body::-webkit-scrollbar-thumb {
+  background: #2e2e3e;
+  border-radius: 4px;
+}
+
+/* 에러 */
+.ml-modal-error {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(239, 68, 68, 0.12);
+  border: 1px solid rgba(239, 68, 68, 0.25);
+  border-radius: 10px;
+  padding: 10px 12px;
+  margin-bottom: 14px;
+  font-size: 13px;
+  color: #f87171;
+}
+
+.ml-modal-title {
+  font-size: 20px;
+  font-weight: 700;
+  color: #f4f4f5;
+  line-height: 1.35;
+  margin-bottom: 8px;
+}
+
+.ml-modal-title-input {
+  width: 100%;
+  background: #1f1f2e;
+  border: 1.5px solid #3f3f56;
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-size: 18px;
+  font-weight: 600;
+  color: #f4f4f5;
+  font-family: inherit;
+  outline: none;
+  margin-bottom: 8px;
+  transition: border-color 0.2s;
+}
+
+.ml-modal-title-input:focus {
+  border-color: #8B5CF6;
+}
+
+.ml-modal-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: #52525b;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+}
+
+.ml-meta-dot {
+  color: #3f3f46;
+}
+
+.ml-meta-duration {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.ml-modal-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 16px;
+}
+
+.ml-tag-chip {
+  font-size: 12px;
+  color: #c4b5fd;
+  background: rgba(139, 92, 246, 0.12);
+  border: 1px solid rgba(139, 92, 246, 0.25);
+  border-radius: 12px;
+  padding: 3px 10px;
+}
+
+/* 필드 (편집용) */
+.ml-modal-field {
+  margin-bottom: 14px;
+}
+
+.ml-modal-label {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  color: #71717a;
+  margin-bottom: 6px;
+  font-weight: 500;
+}
+
+.ml-modal-tag-input {
+  width: 100%;
+  background: #1f1f2e;
+  border: 1.5px solid #3f3f56;
+  border-radius: 10px;
+  padding: 9px 12px;
+  font-size: 13px;
+  color: #f4f4f5;
+  font-family: inherit;
+  outline: none;
+  transition: border-color 0.2s;
+}
+
+.ml-modal-tag-input:focus {
+  border-color: #8B5CF6;
+}
+
+/* 섹션 */
+.ml-modal-section {
+  margin-bottom: 16px;
+}
+
+.ml-modal-section-label {
+  font-size: 11px;
+  font-weight: 600;
+  color: #52525b;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin-bottom: 8px;
+}
+
+.ml-modal-summary-card {
+  background: rgba(139, 92, 246, 0.07);
+  border: 1px solid rgba(139, 92, 246, 0.18);
+  border-radius: 12px;
+  padding: 12px 14px;
+}
+
+.ml-modal-summary-text {
+  font-size: 14px;
+  color: #c4b5fd;
+  line-height: 1.65;
+}
+
+.ml-modal-body-text {
+  font-size: 14px;
+  color: #d4d4d8;
+  line-height: 1.7;
+  white-space: pre-wrap;
+}
+
+.ml-modal-body-textarea {
+  width: 100%;
+  background: #1f1f2e;
+  border: 1.5px solid #3f3f56;
+  border-radius: 12px;
+  padding: 12px 14px;
+  font-size: 14px;
+  color: #f4f4f5;
+  font-family: inherit;
+  outline: none;
+  resize: vertical;
+  min-height: 160px;
+  line-height: 1.65;
+  transition: border-color 0.2s;
+}
+
+.ml-modal-body-textarea:focus {
+  border-color: #8B5CF6;
+}
+
+/* 원본 전사 토글 */
+.ml-transcript-toggle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: #71717a;
+  font-size: 13px;
+  padding: 8px 0;
+  margin-top: 4px;
+  font-family: inherit;
+  transition: color 0.15s;
+}
+
+.ml-transcript-toggle:hover {
+  color: #a78bfa;
+}
+
+.ml-transcript-box {
+  background: #111111;
+  border: 1px solid #2e2e2e;
+  border-radius: 12px;
+  padding: 12px 14px;
+  margin-top: 6px;
+}
+
+.ml-transcript-text {
+  font-size: 13px;
+  color: #71717a;
+  line-height: 1.65;
+  white-space: pre-wrap;
+}
+
+/* ── 편집 저장 바 ── */
+.ml-modal-edit-bar {
+  display: flex;
+  gap: 10px;
+  padding: 14px 20px;
+  border-top: 1px solid #1e1e2e;
+  flex-shrink: 0;
+}
+
+.ml-edit-cancel-btn {
+  flex: 1;
+  background: none;
+  border: 1.5px solid #3f3f46;
+  border-radius: 12px;
+  padding: 11px;
+  font-size: 14px;
+  color: #71717a;
+  cursor: pointer;
+  font-family: inherit;
+  transition: all 0.15s;
+}
+
+.ml-edit-cancel-btn:hover:not(:disabled) {
+  border-color: #52525b;
+  color: #d4d4d8;
+}
+
+.ml-edit-cancel-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.ml-edit-save-btn {
+  flex: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  background: linear-gradient(135deg, #8B5CF6, #EC4899);
+  border: none;
+  border-radius: 12px;
+  padding: 11px 20px;
+  font-size: 14px;
+  font-weight: 600;
+  color: white;
+  cursor: pointer;
+  font-family: inherit;
+  transition: opacity 0.15s;
+}
+
+.ml-edit-save-btn:hover:not(:disabled) {
+  opacity: 0.88;
+}
+
+.ml-edit-save-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* ── 삭제 확인 ── */
+.ml-delete-confirm {
+  padding: 16px 20px;
+  border-top: 1px solid #1e1e2e;
+  background: rgba(239, 68, 68, 0.05);
+  flex-shrink: 0;
+}
+
+.ml-delete-confirm-text {
+  font-size: 13px;
+  color: #f87171;
+  text-align: center;
+  margin-bottom: 12px;
+}
+
+.ml-delete-confirm-actions {
+  display: flex;
+  gap: 10px;
+}
+
+.ml-delete-cancel-btn {
+  flex: 1;
+  background: none;
+  border: 1.5px solid #3f3f46;
+  border-radius: 12px;
+  padding: 10px;
+  font-size: 14px;
+  color: #71717a;
+  cursor: pointer;
+  font-family: inherit;
+  transition: all 0.15s;
+}
+
+.ml-delete-cancel-btn:hover:not(:disabled) {
+  border-color: #52525b;
+  color: #d4d4d8;
+}
+
+.ml-delete-cancel-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.ml-delete-confirm-btn {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  background: #ef4444;
+  border: none;
+  border-radius: 12px;
+  padding: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  color: white;
+  cursor: pointer;
+  font-family: inherit;
+  transition: opacity 0.15s;
+}
+
+.ml-delete-confirm-btn:hover:not(:disabled) {
+  opacity: 0.85;
+}
+
+.ml-delete-confirm-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}

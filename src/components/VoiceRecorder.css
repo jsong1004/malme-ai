@@ -1,0 +1,599 @@
+/* ============================
+   VoiceRecorder — 음성 녹음 화면
+   ============================ */
+
+/* ── 오버레이 전체 화면 ── */
+.vr-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: #0a0a0f;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/* ── 상단 닫기 버튼 ── */
+.vr-close-btn {
+  position: absolute;
+  top: 16px;
+  right: 20px;
+  background: #1e1e2e;
+  border: none;
+  border-radius: 50%;
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  color: #a1a1aa;
+  transition: background 0.15s, color 0.15s;
+  z-index: 10;
+}
+
+.vr-close-btn:hover {
+  background: #2e2e3e;
+  color: #f0f0f0;
+}
+
+/* ── 녹음 화면 (idle / recording) ── */
+.vr-record-screen {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 100dvh;
+  width: 100%;
+  padding: 60px 32px 40px;
+  gap: 0;
+}
+
+/* 상태 레이블 */
+.vr-status-label {
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #71717a;
+  margin-bottom: 40px;
+  min-height: 20px;
+  transition: color 0.3s;
+}
+
+.vr-status-label.recording {
+  color: #f43f5e;
+}
+
+/* 파형 시각화 영역 */
+.vr-waveform {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  height: 56px;
+  margin-bottom: 40px;
+}
+
+.vr-wave-bar {
+  width: 4px;
+  border-radius: 4px;
+  background: #3f3f5a;
+  transition: height 0.12s ease, background 0.3s;
+}
+
+.vr-wave-bar.active {
+  background: linear-gradient(to top, #8b5cf6, #ec4899);
+  animation: waveAnim 0.6s ease-in-out infinite alternate;
+}
+
+.vr-wave-bar.active:nth-child(2)  { animation-delay: 0.08s; }
+.vr-wave-bar.active:nth-child(3)  { animation-delay: 0.16s; }
+.vr-wave-bar.active:nth-child(4)  { animation-delay: 0.24s; }
+.vr-wave-bar.active:nth-child(5)  { animation-delay: 0.32s; }
+.vr-wave-bar.active:nth-child(6)  { animation-delay: 0.40s; }
+.vr-wave-bar.active:nth-child(7)  { animation-delay: 0.48s; }
+.vr-wave-bar.active:nth-child(8)  { animation-delay: 0.56s; }
+.vr-wave-bar.active:nth-child(9)  { animation-delay: 0.64s; }
+.vr-wave-bar.active:nth-child(10) { animation-delay: 0.72s; }
+.vr-wave-bar.active:nth-child(11) { animation-delay: 0.80s; }
+.vr-wave-bar.active:nth-child(12) { animation-delay: 0.88s; }
+
+@keyframes waveAnim {
+  from { height: 6px; }
+  to   { height: 48px; }
+}
+
+/* 타이머 */
+.vr-timer {
+  font-size: 52px;
+  font-weight: 200;
+  letter-spacing: 0.04em;
+  color: #e4e4f0;
+  font-variant-numeric: tabular-nums;
+  margin-bottom: 56px;
+  font-family: -apple-system, BlinkMacSystemFont, monospace;
+}
+
+.vr-timer.recording {
+  color: #ffffff;
+}
+
+/* 대형 마이크 / 정지 버튼 (FAB) */
+.vr-main-btn-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 32px;
+}
+
+/* 펄스 링 (녹음 중 애니메이션) */
+.vr-pulse-ring {
+  position: absolute;
+  width: 100px;
+  height: 100px;
+  border-radius: 50%;
+  border: 2px solid #ec4899;
+  opacity: 0;
+  animation: pulseRing 1.8s ease-out infinite;
+  pointer-events: none;
+}
+
+.vr-pulse-ring:nth-child(2) {
+  animation-delay: 0.6s;
+}
+
+.vr-pulse-ring:nth-child(3) {
+  animation-delay: 1.2s;
+}
+
+@keyframes pulseRing {
+  0%   { transform: scale(0.9); opacity: 0.6; }
+  100% { transform: scale(2.0); opacity: 0; }
+}
+
+.vr-main-btn {
+  position: relative;
+  z-index: 1;
+  width: 88px;
+  height: 88px;
+  border-radius: 50%;
+  border: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+
+.vr-main-btn.idle {
+  background: linear-gradient(135deg, #8b5cf6, #ec4899);
+  box-shadow: 0 6px 32px rgba(139, 92, 246, 0.5);
+  color: #fff;
+}
+
+.vr-main-btn.idle:hover {
+  transform: scale(1.06);
+  box-shadow: 0 8px 40px rgba(139, 92, 246, 0.7);
+}
+
+.vr-main-btn.idle:active {
+  transform: scale(0.95);
+}
+
+.vr-main-btn.recording {
+  background: #f43f5e;
+  box-shadow: 0 6px 32px rgba(244, 63, 94, 0.5);
+  color: #fff;
+}
+
+.vr-main-btn.recording:hover {
+  transform: scale(1.04);
+  box-shadow: 0 8px 40px rgba(244, 63, 94, 0.65);
+}
+
+.vr-main-btn.recording:active {
+  transform: scale(0.95);
+}
+
+/* 버튼 힌트 텍스트 */
+.vr-btn-hint {
+  font-size: 13px;
+  color: #52525b;
+  text-align: center;
+}
+
+/* ── 처리 화면 (transcribing / summarizing) ── */
+.vr-processing-screen {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 100dvh;
+  width: 100%;
+  padding: 60px 32px 40px;
+  gap: 0;
+}
+
+/* 처리 단계 인디케이터 */
+.vr-step-indicator {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+  max-width: 320px;
+  margin-bottom: 40px;
+}
+
+.vr-step-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: #161622;
+  border: 1px solid #1e1e30;
+  transition: border-color 0.3s, background 0.3s;
+}
+
+.vr-step-item.active {
+  border-color: #8b5cf6;
+  background: #1a1a2e;
+}
+
+.vr-step-item.done {
+  border-color: #22c55e;
+  background: #0f1a14;
+}
+
+.vr-step-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.vr-step-item.pending .vr-step-icon {
+  background: #27272a;
+  color: #52525b;
+}
+
+.vr-step-item.active .vr-step-icon {
+  background: linear-gradient(135deg, #8b5cf6, #ec4899);
+  color: #fff;
+}
+
+.vr-step-item.done .vr-step-icon {
+  background: #166534;
+  color: #4ade80;
+}
+
+.vr-step-text {
+  flex: 1;
+}
+
+.vr-step-label {
+  font-size: 14px;
+  font-weight: 600;
+  color: #d4d4d8;
+}
+
+.vr-step-item.pending .vr-step-label {
+  color: #52525b;
+}
+
+.vr-step-desc {
+  font-size: 12px;
+  color: #71717a;
+  margin-top: 2px;
+}
+
+/* 스피너 (처리 중 아이콘 대용) */
+.vr-spinner {
+  width: 16px;
+  height: 16px;
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* 전사 미리보기 */
+.vr-transcript-preview {
+  width: 100%;
+  max-width: 360px;
+  background: #12121e;
+  border: 1px solid #1e1e30;
+  border-radius: 16px;
+  padding: 20px;
+  margin-bottom: 24px;
+}
+
+.vr-transcript-preview-label {
+  font-size: 11px;
+  font-weight: 600;
+  color: #52525b;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin-bottom: 10px;
+}
+
+.vr-transcript-preview-text {
+  font-size: 14px;
+  color: #a1a1aa;
+  line-height: 1.7;
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* 처리 중 예상 시간 */
+.vr-estimated-time {
+  font-size: 13px;
+  color: #52525b;
+}
+
+/* ── 완료 화면 (done) ── */
+.vr-result-screen {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-height: 100dvh;
+  padding: 56px 20px 120px;
+}
+
+.vr-result-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 28px;
+}
+
+.vr-result-badge {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: linear-gradient(135deg, #8b5cf6, #ec4899);
+  border-radius: 20px;
+  padding: 4px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #fff;
+}
+
+.vr-result-title {
+  font-size: 22px;
+  font-weight: 700;
+  color: #f0f0f0;
+  margin-bottom: 8px;
+  line-height: 1.35;
+}
+
+.vr-result-meta {
+  font-size: 13px;
+  color: #52525b;
+  margin-bottom: 20px;
+}
+
+/* 태그 칩 */
+.vr-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+
+.vr-tag-chip {
+  background: #1e1e30;
+  border: 1px solid #2e2e50;
+  border-radius: 20px;
+  padding: 4px 12px;
+  font-size: 12px;
+  font-weight: 500;
+  color: #a78bfa;
+}
+
+/* 요약 카드 */
+.vr-summary-card {
+  background: #12121e;
+  border: 1px solid #1e1e30;
+  border-radius: 16px;
+  padding: 18px;
+  margin-bottom: 16px;
+}
+
+.vr-section-label {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #52525b;
+  margin-bottom: 10px;
+}
+
+.vr-summary-text {
+  font-size: 15px;
+  color: #c4c4d4;
+  line-height: 1.7;
+}
+
+/* 본문 카드 */
+.vr-body-card {
+  background: #0f0f1a;
+  border: 1px solid #1e1e30;
+  border-radius: 16px;
+  padding: 18px;
+  margin-bottom: 16px;
+}
+
+.vr-body-text {
+  font-size: 14px;
+  color: #a1a1b5;
+  line-height: 1.8;
+  white-space: pre-wrap;
+}
+
+/* 전사 원본 토글 */
+.vr-transcript-toggle {
+  background: #0a0a10;
+  border: 1px solid #1e1e30;
+  border-radius: 12px;
+  padding: 14px 18px;
+  margin-bottom: 32px;
+  cursor: pointer;
+  width: 100%;
+  text-align: left;
+  color: #52525b;
+  font-size: 13px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  transition: border-color 0.2s;
+}
+
+.vr-transcript-toggle:hover {
+  border-color: #3f3f5a;
+}
+
+.vr-transcript-full {
+  margin-top: 12px;
+  font-size: 13px;
+  color: #71717a;
+  line-height: 1.7;
+  white-space: pre-wrap;
+}
+
+/* 저장 버튼 영역 (fixed bottom) */
+.vr-save-bar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding: 16px 20px env(safe-area-inset-bottom, 16px);
+  background: linear-gradient(to top, #0a0a0f 80%, transparent);
+  display: flex;
+  gap: 12px;
+  z-index: 10;
+}
+
+.vr-save-btn {
+  flex: 1;
+  height: 52px;
+  border: none;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #8b5cf6, #ec4899);
+  color: #fff;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: opacity 0.15s, transform 0.15s;
+  box-shadow: 0 4px 20px rgba(139, 92, 246, 0.4);
+}
+
+.vr-save-btn:hover {
+  opacity: 0.9;
+  transform: translateY(-1px);
+}
+
+.vr-save-btn:active {
+  transform: translateY(0);
+  opacity: 0.8;
+}
+
+.vr-save-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* ── 에러 화면 ── */
+.vr-error-screen {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 100dvh;
+  width: 100%;
+  padding: 60px 32px 40px;
+  gap: 16px;
+  text-align: center;
+}
+
+.vr-error-icon {
+  color: #f43f5e;
+  margin-bottom: 8px;
+}
+
+.vr-error-title {
+  font-size: 20px;
+  font-weight: 600;
+  color: #f0f0f0;
+}
+
+.vr-error-msg {
+  font-size: 15px;
+  color: #71717a;
+  line-height: 1.6;
+  max-width: 280px;
+}
+
+.vr-retry-btn {
+  margin-top: 8px;
+  background: #1e1e2e;
+  border: 1px solid #3f3f5a;
+  border-radius: 12px;
+  padding: 12px 28px;
+  font-size: 15px;
+  font-weight: 600;
+  color: #a78bfa;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.vr-retry-btn:hover {
+  background: #2a2a3e;
+}
+
+/* ── 저장 완료 토스트 ── */
+.vr-toast {
+  position: fixed;
+  bottom: 90px;
+  left: 50%;
+  transform: translateX(-50%) translateY(0);
+  background: #22c55e;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  padding: 10px 24px;
+  border-radius: 24px;
+  white-space: nowrap;
+  z-index: 200;
+  animation: toastIn 0.3s ease, toastOut 0.3s ease 1.7s forwards;
+  pointer-events: none;
+}
+
+@keyframes toastIn {
+  from { opacity: 0; transform: translateX(-50%) translateY(12px); }
+  to   { opacity: 1; transform: translateX(-50%) translateY(0); }
+}
+
+@keyframes toastOut {
+  from { opacity: 1; transform: translateX(-50%) translateY(0); }
+  to   { opacity: 0; transform: translateX(-50%) translateY(-8px); }
+}
