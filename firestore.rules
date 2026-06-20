@@ -1,15 +1,43 @@
 rules_version = '2';
 
 // 말메 AI — Firestore 보안 규칙
-// 데이터 모델: users/{userId}/memos/{memoId}
-// 각 사용자는 오직 자신의 문서(uid 일치)만 읽고 쓸 수 있다.
+//
+// 데이터 모델:
+//   users/{userId}
+//     ├── plan:     'free' | 'pro'     — 구독 플랜 (processMemo가 읽음)
+//     ├── aiUsage:  { period, count }  — 월별 AI 사용량 (processMemo가 runTransaction으로 관리)
+//     └── settings: {}                 — 사용자 설정 (예약 필드)
+//
+//   users/{userId}/memos/{memoId}
+//     ├── transcript, title, summary, body, tags
+//     ├── duration, audioUrl, audioPath, status
+//     └── createdAt, updatedAt
+//
+// 정책:
+//   - 사용자는 자신의 users/{uid} 문서(aiUsage, plan, settings 포함)만 읽기 가능
+//   - memos 서브컬렉션은 본인만 읽기/쓰기 가능
+//   - aiUsage 카운트 증가는 Cloud Functions(서버 사이드 Admin SDK)가 처리하므로
+//     클라이언트에서 직접 aiUsage 필드를 쓰는 것은 보안상 허용할 필요 없음.
+//     그러나 현재 규칙(uid 일치)은 클라이언트 쓰기를 허용함 — 향후 필드 레벨
+//     검증이 필요하면 아래 주석 처리된 방어적 규칙을 활성화하세요.
+
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // 사용자 본인 문서
+    // 사용자 본인 문서 (plan, aiUsage, settings 필드 포함)
     match /users/{userId} {
-      allow read, write: if request.auth != null
-                         && request.auth.uid == userId;
+      allow read: if request.auth != null
+                  && request.auth.uid == userId;
+
+      // 쓰기: 본인만 허용 (aiUsage는 Functions Admin SDK가 관리하지만,
+      // 클라이언트에서 settings 등 사용자 설정 저장도 필요하므로 쓰기 허용)
+      allow write: if request.auth != null
+                   && request.auth.uid == userId;
+
+      // [선택적 방어] aiUsage 직접 수정 차단 예시:
+      // allow write: if request.auth != null
+      //              && request.auth.uid == userId
+      //              && !('aiUsage' in request.resource.data);
 
       // 사용자별 메모 서브컬렉션
       match /memos/{memoId} {

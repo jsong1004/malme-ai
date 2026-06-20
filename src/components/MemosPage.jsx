@@ -6,12 +6,14 @@
  */
 
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Settings, Search } from 'lucide-react';
 import MemoList from './MemoList';
 import NavBar from './NavBar';
 import VoiceRecorder from './VoiceRecorder';
 
 function MemosPage() {
+  const navigate = useNavigate();
   const [showRecorder, setShowRecorder] = useState(false);
 
   return (
@@ -20,7 +22,7 @@ function MemosPage() {
       <header className="app-header">
         <h1 className="app-logo">말메 AI</h1>
         <div className="header-actions">
-          <button className="icon-btn" aria-label="설정">
+          <button className="icon-btn" aria-label="설정" onClick={() => navigate('/settings')}>
             <Settings size={22} />
           </button>
         </div>

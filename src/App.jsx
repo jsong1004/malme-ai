@@ -5,6 +5,7 @@ import { auth } from './firebase';
 import Login from './components/Login';
 import Home from './components/Home';
 import MemosPage from './components/MemosPage';
+import Settings from './components/Settings';
 
 /**
  * ProtectedRoute — 인증된 사용자만 접근 허용
@@ -79,6 +80,14 @@ function App() {
         element={
           <ProtectedRoute>
             <MemosPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/settings"
+        element={
+          <ProtectedRoute>
+            <Settings />
           </ProtectedRoute>
         }
       />

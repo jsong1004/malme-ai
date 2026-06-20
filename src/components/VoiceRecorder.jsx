@@ -1,9 +1,16 @@
 /**
  * VoiceRecorder.jsx — 음성 녹음 & AI 처리 화면
  *
- * 상태 머신:
- *   idle → recording → transcribing → summarizing → done
- *              ↘─────────────────────────────────→ error
+ * 상태 머신 (신규):
+ *   idle → recording → uploading → processing → done
+ *              ↘──────────────────────────────→ error
+ *              ↘──────────────────────────────→ limit (쿼터 초과)
+ *
+ * 변경 이력:
+ *   - 2단계(transcribing→summarizing) → 1단계(uploading→processing)로 단순화
+ *   - Storage 업로드 후 processMemo Cloud Function 호출
+ *   - 에러 분기: quota-exceeded → limit 화면, unauthenticated → 재로그인 안내
+ *   - saveMemo: audioUrl(downloadURL) + audioPath 함께 저장
  *
  * Props:
  *   onClose: () => void  — 닫기 / 저장 완료 후 홈으로 돌아가는 콜백
@@ -19,13 +26,16 @@ import {
   ChevronDown,
   ChevronUp,
   Save,
-  FileText,
   Sparkles,
   Loader2,
+  Upload,
+  Zap,
+  Crown,
 } from 'lucide-react';
 import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
-import { auth, db } from '../firebase';
-import { transcribeAudio, summarizeMemo } from '../utils/aiProcessor';
+import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
+import { auth, db, storage } from '../firebase';
+import { processMemo } from '../utils/aiProcessor';
 import './VoiceRecorder.css';
 
 // 녹음 최대 시간 (10분)
@@ -95,25 +105,25 @@ function WaveformBars({ isRecording, analyserRef }) {
 }
 
 // ─────────────────────────────────────────────
-// 처리 단계 정의
+// 처리 단계 정의 (uploading / processing)
 // ─────────────────────────────────────────────
 const STEPS = [
   {
-    id: 'transcribing',
-    label: '음성 인식 중...',
-    desc: '말한 내용을 텍스트로 변환하고 있어요',
-    doneLabel: '음성 인식 완료',
+    id: 'uploading',
+    label: '업로드 중...',
+    desc: '음성 파일을 안전하게 전송하고 있어요',
+    doneLabel: '업로드 완료',
   },
   {
-    id: 'summarizing',
-    label: 'AI 정리 중...',
-    desc: '제목·요약·본문을 생성하고 있어요',
-    doneLabel: 'AI 정리 완료',
+    id: 'processing',
+    label: 'AI 처리 중...',
+    desc: '음성 인식 후 제목·요약·본문을 생성하고 있어요',
+    doneLabel: 'AI 처리 완료',
   },
 ];
 
 function getStepStatus(currentPhase, stepId) {
-  const order = ['transcribing', 'summarizing', 'done'];
+  const order = ['uploading', 'processing', 'done'];
   const cur = order.indexOf(currentPhase);
   const pos = order.indexOf(stepId);
   if (cur < pos) return 'pending';
@@ -125,7 +135,7 @@ function getStepStatus(currentPhase, stepId) {
 // 메인 컴포넌트
 // ─────────────────────────────────────────────
 function VoiceRecorder({ onClose }) {
-  // 'idle' | 'recording' | 'transcribing' | 'summarizing' | 'done' | 'error'
+  // 'idle' | 'recording' | 'uploading' | 'processing' | 'done' | 'error' | 'limit'
   const [phase, setPhase] = useState('idle');
   const [elapsed, setElapsed] = useState(0);       // 경과 시간(초)
   const [duration, setDuration] = useState(0);     // 최종 녹음 시간(초)
@@ -135,6 +145,10 @@ function VoiceRecorder({ onClose }) {
   const [showTranscript, setShowTranscript] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [showToast, setShowToast] = useState(false);
+
+  // Storage 업로드 결과 보관 (saveMemo에서 사용)
+  const audioUrlRef = useRef(null);
+  const audioPathRef = useRef(null);
 
   // Refs
   const mediaRecorderRef = useRef(null);
@@ -168,31 +182,59 @@ function VoiceRecorder({ onClose }) {
     audioCtxRef.current = null;
   }, []);
 
-  // ─── AI 파이프라인 ───
-  const runAIPipeline = useCallback(async (base64Audio, mimeType) => {
-    // 1단계: 전사
-    setPhase('transcribing');
-    let transcriptText = '';
-    try {
-      transcriptText = await transcribeAudio(base64Audio, mimeType);
-      setTranscript(transcriptText);
-    } catch (err) {
-      console.error('[VoiceRecorder] 전사 실패:', err);
-      setErrorMsg('음성 인식 중 문제가 발생했어요. 잠시 후 다시 시도해 주세요.');
+  // ─── AI 파이프라인 (Storage 업로드 → processMemo) ───
+  const runAIPipeline = useCallback(async (blob, mimeType) => {
+    const uid = auth.currentUser?.uid;
+    if (!uid) {
+      setErrorMsg('로그인이 필요해요. 다시 로그인해 주세요.');
       setPhase('error');
       return;
     }
 
-    // 2단계: AI 정리
-    setPhase('summarizing');
+    // 1단계: Cloud Storage 업로드
+    setPhase('uploading');
+
+    // 확장자 결정
+    const ext = mimeType.includes('mp4') ? 'mp4' : 'webm';
+    const audioPath = `users/${uid}/memos/${Date.now()}.${ext}`;
+    const storageRef = ref(storage, audioPath);
+
+    let downloadURL;
     try {
-      const summary = await summarizeMemo(transcriptText);
-      setResult(summary);
+      await uploadBytes(storageRef, blob, { contentType: mimeType });
+      downloadURL = await getDownloadURL(storageRef);
+      audioUrlRef.current = downloadURL;
+      audioPathRef.current = audioPath;
+    } catch (err) {
+      console.error('[VoiceRecorder] Storage 업로드 실패:', err);
+      setErrorMsg('음성 파일 업로드 중 문제가 발생했어요. 네트워크를 확인하고 다시 시도해 주세요.');
+      setPhase('error');
+      return;
+    }
+
+    // 2단계: Cloud Function processMemo 호출
+    setPhase('processing');
+    try {
+      const aiResult = await processMemo({ audioPath, mimeType });
+      setTranscript(aiResult.transcript || '');
+      setResult({
+        title: aiResult.title,
+        summary: aiResult.summary,
+        body: aiResult.body,
+        tags: aiResult.tags,
+      });
       setPhase('done');
     } catch (err) {
-      console.error('[VoiceRecorder] AI 정리 실패:', err);
-      setErrorMsg('AI 정리 중 문제가 발생했어요. 잠시 후 다시 시도해 주세요.');
-      setPhase('error');
+      console.error('[VoiceRecorder] processMemo 실패:', err);
+      if (err.code === 'quota-exceeded') {
+        setPhase('limit');
+      } else if (err.code === 'unauthenticated') {
+        setErrorMsg('로그인 세션이 만료됐어요. 앱을 닫고 다시 로그인해 주세요.');
+        setPhase('error');
+      } else {
+        setErrorMsg(err.message || 'AI 처리 중 문제가 발생했어요. 잠시 후 다시 시도해 주세요.');
+        setPhase('error');
+      }
     }
   }, []);
 
@@ -207,23 +249,7 @@ function VoiceRecorder({ onClose }) {
       }
 
       const blob = new Blob(chunks, { type: actualMimeType });
-
-      let base64Audio;
-      try {
-        base64Audio = await new Promise((resolve, reject) => {
-          const reader = new FileReader();
-          reader.onloadend = () => resolve(reader.result); // data URL 포함
-          reader.onerror = reject;
-          reader.readAsDataURL(blob);
-        });
-      } catch (err) {
-        console.error('[VoiceRecorder] base64 변환 실패:', err);
-        setErrorMsg('오디오 처리 중 문제가 발생했어요. 다시 시도해 주세요.');
-        setPhase('error');
-        return;
-      }
-
-      await runAIPipeline(base64Audio, actualMimeType);
+      await runAIPipeline(blob, actualMimeType);
     },
     [runAIPipeline]
   );
@@ -231,6 +257,8 @@ function VoiceRecorder({ onClose }) {
   // ─── 녹음 시작 ───
   const startRecording = async () => {
     setErrorMsg('');
+    audioUrlRef.current = null;
+    audioPathRef.current = null;
 
     if (!navigator.mediaDevices?.getUserMedia) {
       setErrorMsg('이 브라우저는 마이크 녹음을 지원하지 않아요.');
@@ -345,7 +373,8 @@ function VoiceRecorder({ onClose }) {
         body: result.body || '',
         tags: result.tags || [],
         duration: duration,
-        audioUrl: null, // Storage 업로드는 추후 범위
+        audioUrl: audioUrlRef.current || null,
+        audioPath: audioPathRef.current || null,
         status: 'done',
         createdAt: serverTimestamp(),
         updatedAt: serverTimestamp(),
@@ -371,13 +400,15 @@ function VoiceRecorder({ onClose }) {
     setTranscript('');
     setResult(null);
     setErrorMsg('');
+    audioUrlRef.current = null;
+    audioPathRef.current = null;
     chunksRef.current = [];
   };
 
   // ─────────────────────────────────────────────
   // 렌더링
   // ─────────────────────────────────────────────
-  const isProcessing = phase === 'transcribing' || phase === 'summarizing';
+  const isProcessing = phase === 'uploading' || phase === 'processing';
 
   return (
     <div className="vr-overlay" role="dialog" aria-modal="true" aria-label="음성 메모 녹음">
@@ -435,7 +466,7 @@ function VoiceRecorder({ onClose }) {
         </div>
       )}
 
-      {/* ── PROCESSING 화면 (transcribing / summarizing) ── */}
+      {/* ── PROCESSING 화면 (uploading / processing) ── */}
       {isProcessing && (
         <div className="vr-processing-screen">
           <div className="vr-step-indicator" role="status" aria-live="polite">
@@ -444,7 +475,11 @@ function VoiceRecorder({ onClose }) {
               return (
                 <div key={step.id} className={`vr-step-item ${status}`}>
                   <div className="vr-step-icon">
-                    {status === 'pending' && <FileText size={16} />}
+                    {status === 'pending' && (
+                      phase === 'uploading' && step.id === 'processing'
+                        ? <Zap size={16} />
+                        : <Upload size={16} />
+                    )}
                     {status === 'active' && <div className="vr-spinner" />}
                     {status === 'done' && <CheckCircle size={16} />}
                   </div>
@@ -461,18 +496,10 @@ function VoiceRecorder({ onClose }) {
             })}
           </div>
 
-          {/* 전사 완료 후 미리보기 */}
-          {phase === 'summarizing' && transcript && (
-            <div className="vr-transcript-preview">
-              <p className="vr-transcript-preview-label">전사 결과 미리보기</p>
-              <p className="vr-transcript-preview-text">{transcript}</p>
-            </div>
-          )}
-
           <p className="vr-estimated-time">
-            {phase === 'transcribing'
-              ? '음성을 분석하고 있어요...'
-              : 'AI가 메모를 정리하는 중이에요...'}
+            {phase === 'uploading'
+              ? '음성 파일을 전송하고 있어요...'
+              : 'AI가 메모를 분석하고 정리하는 중이에요...'}
           </p>
         </div>
       )}
@@ -544,6 +571,28 @@ function VoiceRecorder({ onClose }) {
               {isSaving ? '저장 중...' : '저장하기'}
             </button>
           </div>
+        </div>
+      )}
+
+      {/* ── LIMIT 화면 (쿼터 초과) ── */}
+      {phase === 'limit' && (
+        <div className="vr-limit-screen">
+          <div className="vr-limit-icon" aria-hidden="true">
+            <Crown size={52} strokeWidth={1.5} />
+          </div>
+          <h2 className="vr-limit-title">이번 달 무료 사용을 다 썼어요</h2>
+          <p className="vr-limit-desc">
+            무료 플랜은 매월 30회까지 AI 메모 정리를 이용할 수 있어요.
+            <br />
+            다음 달 1일에 자동으로 초기화돼요.
+          </p>
+          <button className="vr-limit-upgrade-btn" disabled aria-disabled="true">
+            <Sparkles size={16} />
+            Pro 업그레이드 (준비 중)
+          </button>
+          <button className="vr-limit-close-btn" onClick={onClose}>
+            닫기
+          </button>
         </div>
       )}
 

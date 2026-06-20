@@ -1,0 +1,593 @@
+/* ============================
+   말메 AI — 설정 화면 스타일
+   ============================ */
+
+/* ── 전체 컨테이너 ── */
+.st-container {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  background: #0f0f0f;
+  color: #f0f0f0;
+  font-family: inherit;
+}
+
+/* ── 헤더 ── */
+.st-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 20px;
+  border-bottom: 1px solid #1a1a1a;
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: #0f0f0f;
+}
+
+.st-back-btn {
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: #a1a1aa;
+  padding: 6px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.15s, color 0.15s;
+  flex-shrink: 0;
+}
+
+.st-back-btn:hover {
+  background: #1e1e2e;
+  color: #f0f0f0;
+}
+
+.st-title {
+  flex: 1;
+  font-size: 18px;
+  font-weight: 700;
+  color: #f0f0f0;
+}
+
+.st-header-right {
+  width: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.st-save-spin {
+  color: #a78bfa;
+  animation: st-spin 0.7s linear infinite;
+}
+
+.st-save-check {
+  color: #4ade80;
+}
+
+/* ── 스크롤 영역 ── */
+.st-scroll {
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px 16px 60px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* ── 섹션 ── */
+.st-section {
+  margin-bottom: 8px;
+}
+
+.st-section-title {
+  font-size: 11px;
+  font-weight: 600;
+  color: #71717a;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  padding: 0 4px;
+  margin-bottom: 8px;
+}
+
+/* ── 카드 ── */
+.st-card {
+  background: #161616;
+  border: 1.5px solid #232323;
+  border-radius: 16px;
+  padding: 16px;
+}
+
+/* ── 프로필 카드 ── */
+.st-profile-card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.st-avatar {
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid #2e2e3e;
+  flex-shrink: 0;
+}
+
+.st-avatar-fallback {
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  background: #1e1e2e;
+  border: 2px solid #2e2e3e;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #71717a;
+  flex-shrink: 0;
+}
+
+.st-profile-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.st-profile-name {
+  font-size: 16px;
+  font-weight: 700;
+  color: #f0f0f0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.st-profile-email {
+  font-size: 13px;
+  color: #71717a;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.st-plan-badge {
+  display: inline-flex;
+  align-items: center;
+  background: rgba(139, 92, 246, 0.12);
+  border: 1px solid rgba(139, 92, 246, 0.3);
+  border-radius: 10px;
+  padding: 2px 8px;
+  font-size: 11px;
+  font-weight: 600;
+  color: #a78bfa;
+  width: fit-content;
+  margin-top: 4px;
+}
+
+/* ── 사용량 ── */
+.st-usage-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.st-usage-label-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.st-usage-icon {
+  color: #f59e0b;
+}
+
+.st-usage-label {
+  font-size: 14px;
+  font-weight: 600;
+  color: #d4d4d8;
+}
+
+.st-usage-count {
+  font-size: 14px;
+  color: #d4d4d8;
+}
+
+.st-usage-count strong {
+  font-weight: 700;
+  color: #a78bfa;
+}
+
+.st-usage-max {
+  color: #52525b;
+}
+
+.st-usage-bar-wrap {
+  margin-bottom: 10px;
+}
+
+.st-usage-bar-track {
+  height: 6px;
+  background: #2e2e3e;
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.st-usage-bar-fill {
+  height: 100%;
+  background: linear-gradient(to right, #8B5CF6, #EC4899);
+  border-radius: 6px;
+  transition: width 0.5s ease;
+}
+
+.st-usage-bar-fill.full {
+  background: #f43f5e;
+}
+
+.st-usage-desc {
+  font-size: 12px;
+  color: #52525b;
+  line-height: 1.6;
+  margin-bottom: 14px;
+}
+
+.st-upgrade-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 12px 14px;
+  background: rgba(245, 158, 11, 0.1);
+  border: 1.5px solid rgba(245, 158, 11, 0.3);
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #f59e0b;
+  cursor: not-allowed;
+  opacity: 0.65;
+  font-family: inherit;
+}
+
+.st-upgrade-arrow {
+  margin-left: auto;
+  color: #f59e0b;
+}
+
+/* ── 환경 설정 ── */
+.st-settings-loading {
+  display: flex;
+  justify-content: center;
+  padding: 16px;
+}
+
+.st-setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 4px 0;
+}
+
+.st-setting-label-wrap {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: 1;
+  min-width: 0;
+}
+
+.st-setting-icon {
+  color: #8B5CF6;
+  flex-shrink: 0;
+}
+
+.st-setting-label {
+  font-size: 14px;
+  font-weight: 600;
+  color: #d4d4d8;
+}
+
+.st-setting-desc {
+  font-size: 12px;
+  color: #71717a;
+  margin-top: 2px;
+}
+
+.st-divider {
+  height: 1px;
+  background: #1e1e2e;
+  margin: 14px 0;
+}
+
+/* 언어 select */
+.st-language-select {
+  background: #1f1f2e;
+  border: 1.5px solid #3f3f56;
+  border-radius: 10px;
+  padding: 7px 10px;
+  font-size: 13px;
+  font-weight: 500;
+  color: #d4d4d8;
+  font-family: inherit;
+  outline: none;
+  cursor: pointer;
+  transition: border-color 0.2s;
+  flex-shrink: 0;
+}
+
+.st-language-select:focus {
+  border-color: #8B5CF6;
+}
+
+/* 토글 */
+.st-toggle {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.st-toggle-input {
+  position: absolute;
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.st-toggle-track {
+  width: 44px;
+  height: 26px;
+  background: #2e2e3e;
+  border-radius: 13px;
+  transition: background 0.25s;
+  position: relative;
+}
+
+.st-toggle-input:checked + .st-toggle-track {
+  background: linear-gradient(135deg, #8B5CF6, #EC4899);
+}
+
+.st-toggle-thumb {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 20px;
+  height: 20px;
+  background: #fff;
+  border-radius: 50%;
+  transition: transform 0.25s;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+}
+
+.st-toggle-input:checked + .st-toggle-track .st-toggle-thumb {
+  transform: translateX(18px);
+}
+
+/* ── 프라이버시 ── */
+.st-privacy-desc {
+  font-size: 13px;
+  color: #71717a;
+  line-height: 1.65;
+  margin-bottom: 16px;
+}
+
+.st-danger-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(239, 68, 68, 0.08);
+  border: 1.5px solid rgba(239, 68, 68, 0.25);
+  border-radius: 12px;
+  padding: 11px 14px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #f87171;
+  cursor: pointer;
+  font-family: inherit;
+  width: 100%;
+  transition: background 0.15s;
+}
+
+.st-danger-btn:hover {
+  background: rgba(239, 68, 68, 0.15);
+}
+
+/* ── 로그아웃 버튼 ── */
+.st-logout-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  height: 52px;
+  background: #161616;
+  border: 1.5px solid #232323;
+  border-radius: 16px;
+  font-size: 15px;
+  font-weight: 600;
+  color: #f43f5e;
+  cursor: pointer;
+  font-family: inherit;
+  transition: background 0.15s;
+}
+
+.st-logout-btn:hover:not(:disabled) {
+  background: rgba(244, 63, 94, 0.08);
+  border-color: rgba(244, 63, 94, 0.3);
+}
+
+.st-logout-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* ── 앱 버전 ── */
+.st-version {
+  text-align: center;
+  font-size: 11px;
+  color: #3f3f46;
+  padding: 16px 0 8px;
+}
+
+/* ── 삭제 확인 모달 ── */
+.st-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.72);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  z-index: 200;
+  padding: 0;
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  animation: st-fade-in 0.2s ease;
+}
+
+@keyframes st-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.st-modal {
+  width: 100%;
+  max-width: 480px;
+  background: #161616;
+  border: 1.5px solid #2e2e3e;
+  border-radius: 24px 24px 0 0;
+  padding: 32px 24px 40px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  animation: st-slide-in 0.28s cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+@keyframes st-slide-in {
+  from { transform: translateY(60px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+@media (min-width: 520px) {
+  .st-modal-backdrop {
+    align-items: center;
+    padding: 24px;
+  }
+  .st-modal {
+    border-radius: 20px;
+  }
+}
+
+.st-modal-icon {
+  color: #f43f5e;
+  margin-bottom: 4px;
+}
+
+.st-modal-title {
+  font-size: 18px;
+  font-weight: 700;
+  color: #f0f0f0;
+  text-align: center;
+}
+
+.st-modal-desc {
+  font-size: 14px;
+  color: #71717a;
+  text-align: center;
+  line-height: 1.65;
+  max-width: 320px;
+}
+
+.st-modal-error {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(239, 68, 68, 0.1);
+  border: 1px solid rgba(239, 68, 68, 0.25);
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-size: 13px;
+  color: #f87171;
+  width: 100%;
+}
+
+.st-modal-actions {
+  display: flex;
+  gap: 10px;
+  width: 100%;
+  margin-top: 4px;
+}
+
+.st-modal-cancel-btn {
+  flex: 1;
+  background: none;
+  border: 1.5px solid #3f3f46;
+  border-radius: 12px;
+  padding: 12px;
+  font-size: 14px;
+  color: #71717a;
+  cursor: pointer;
+  font-family: inherit;
+  transition: all 0.15s;
+}
+
+.st-modal-cancel-btn:hover:not(:disabled) {
+  border-color: #52525b;
+  color: #d4d4d8;
+}
+
+.st-modal-cancel-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.st-modal-delete-btn {
+  flex: 1.5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  background: #ef4444;
+  border: none;
+  border-radius: 12px;
+  padding: 12px;
+  font-size: 14px;
+  font-weight: 700;
+  color: #fff;
+  cursor: pointer;
+  font-family: inherit;
+  transition: opacity 0.15s;
+}
+
+.st-modal-delete-btn:hover:not(:disabled) {
+  opacity: 0.85;
+}
+
+.st-modal-delete-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* ── 스피너 ── */
+@keyframes st-spin {
+  to { transform: rotate(360deg); }
+}
+
+.st-spin {
+  animation: st-spin 0.7s linear infinite;
+}
+
+/* ── 반응형 ── */
+@media (min-width: 600px) {
+  .st-scroll {
+    max-width: 600px;
+    margin: 0 auto;
+    padding-left: 24px;
+    padding-right: 24px;
+  }
+}

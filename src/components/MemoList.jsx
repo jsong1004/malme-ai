@@ -41,6 +41,8 @@ import {
   Check,
   AlertCircle,
   Loader2,
+  Play,
+  Pause,
 } from 'lucide-react';
 import { auth, db } from '../firebase';
 import './MemoList.css';
@@ -136,6 +138,74 @@ const CATEGORY_COLORS = {
   '일기/회고': '#F59E0B',
   '기타': '#6B7280',
 };
+
+// ─────────────────────────────────────────────
+// 미니 오디오 플레이어
+// ─────────────────────────────────────────────
+function AudioPlayer({ audioUrl }) {
+  const audioRef = useRef(null);
+  const [isPlaying, setIsPlaying] = useState(false);
+  const [currentTime, setCurrentTime] = useState(0);
+  const [audioDuration, setAudioDuration] = useState(0);
+
+  const formatAudioTime = (sec) => {
+    if (!isFinite(sec) || isNaN(sec)) return '00:00';
+    const m = Math.floor(sec / 60);
+    const s = Math.floor(sec % 60);
+    return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+  };
+
+  const togglePlay = () => {
+    const audio = audioRef.current;
+    if (!audio) return;
+    if (isPlaying) {
+      audio.pause();
+    } else {
+      audio.play().catch(() => {});
+    }
+  };
+
+  const handleSeek = (e) => {
+    const audio = audioRef.current;
+    if (!audio || !audioDuration) return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    const ratio = (e.clientX - rect.left) / rect.width;
+    audio.currentTime = ratio * audioDuration;
+  };
+
+  const progress = audioDuration > 0 ? (currentTime / audioDuration) * 100 : 0;
+
+  return (
+    <div className="ml-audio-player" aria-label="음성 재생기">
+      <audio
+        ref={audioRef}
+        src={audioUrl}
+        onPlay={() => setIsPlaying(true)}
+        onPause={() => setIsPlaying(false)}
+        onEnded={() => { setIsPlaying(false); setCurrentTime(0); }}
+        onTimeUpdate={(e) => setCurrentTime(e.target.currentTime)}
+        onLoadedMetadata={(e) => setAudioDuration(e.target.duration)}
+        preload="metadata"
+      />
+      <button
+        className="ml-audio-play-btn"
+        onClick={togglePlay}
+        aria-label={isPlaying ? '일시정지' : '재생'}
+      >
+        {isPlaying ? <Pause size={16} fill="currentColor" /> : <Play size={16} fill="currentColor" />}
+      </button>
+      <div className="ml-audio-progress-wrap" onClick={handleSeek} role="slider" aria-label="재생 위치">
+        <div className="ml-audio-progress-track">
+          <div className="ml-audio-progress-fill" style={{ width: `${progress}%` }} />
+          <div className="ml-audio-progress-thumb" style={{ left: `${progress}%` }} />
+        </div>
+      </div>
+      <span className="ml-audio-time">
+        {formatAudioTime(currentTime)} / {formatAudioTime(audioDuration)}
+      </span>
+    </div>
+  );
+}
 
 // ─────────────────────────────────────────────
 // 메모 상세/편집 모달
@@ -282,6 +352,14 @@ function MemoDetailModal({ memo, onClose, onUpdated, onDeleted }) {
               </>
             )}
           </div>
+
+          {/* 음성 재생 플레이어 (audioUrl이 있는 메모만) */}
+          {memo.audioUrl && !isEditing && (
+            <div className="ml-modal-section">
+              <p className="ml-modal-section-label">음성 녹음</p>
+              <AudioPlayer audioUrl={memo.audioUrl} />
+            </div>
+          )}
 
           {/* 태그 */}
           {isEditing ? (
@@ -528,6 +606,24 @@ function MemoList() {
     return unsubscribe;
   }, []);
 
+  // ─── 자주 쓴 태그 (상위 5개, 시스템 카테고리 제외) ───
+  const frequentTags = useMemo(() => {
+    const freq = {};
+    memos.forEach((memo) => {
+      (memo.tags || []).forEach((tag) => {
+        const normalized = CATEGORY_NORMALIZE[tag] ?? tag;
+        // 시스템 카테고리는 제외
+        if (!SYSTEM_CATEGORIES.includes(normalized)) {
+          freq[tag] = (freq[tag] || 0) + 1;
+        }
+      });
+    });
+    return Object.entries(freq)
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 5)
+      .map(([tag]) => tag);
+  }, [memos]);
+
   // ─── 클라이언트 사이드 필터링 ───
   const filteredMemos = useMemo(() => {
     const { tagFilters, text } = parseSearchQuery(searchQuery);
@@ -609,6 +705,25 @@ function MemoList() {
           )}
         </div>
       </div>
+
+      {/* 자주 쓴 태그 핀 (5개 이상 메모가 있을 때만 표시) */}
+      {frequentTags.length > 0 && (
+        <div className="ml-frequent-tags" aria-label="자주 쓴 태그">
+          <span className="ml-frequent-tags-label">자주 쓴 태그</span>
+          <div className="ml-frequent-tags-list">
+            {frequentTags.map((tag) => (
+              <button
+                key={tag}
+                className="ml-frequent-tag-btn"
+                onClick={() => setSearchQuery(`#${tag}`)}
+                aria-label={`${tag} 태그로 검색`}
+              >
+                #{tag}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
 
       {/* 카테고리 필터 탭 */}
       <div className="ml-category-scroll" role="tablist" aria-label="카테고리 필터">

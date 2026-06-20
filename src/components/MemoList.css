@@ -86,6 +86,49 @@
   background: #2e2e3e;
 }
 
+/* ── 자주 쓴 태그 핀 ── */
+.ml-frequent-tags {
+  padding: 8px 16px 4px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.ml-frequent-tags-label {
+  font-size: 11px;
+  font-weight: 600;
+  color: #52525b;
+  white-space: nowrap;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.ml-frequent-tags-list {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.ml-frequent-tag-btn {
+  background: rgba(167, 139, 250, 0.1);
+  border: 1px solid rgba(167, 139, 250, 0.25);
+  border-radius: 16px;
+  padding: 4px 10px;
+  font-size: 12px;
+  font-weight: 500;
+  color: #a78bfa;
+  cursor: pointer;
+  font-family: inherit;
+  transition: background 0.15s, border-color 0.15s;
+  white-space: nowrap;
+}
+
+.ml-frequent-tag-btn:hover {
+  background: rgba(167, 139, 250, 0.2);
+  border-color: rgba(167, 139, 250, 0.45);
+}
+
 /* ── 카테고리 탭 ── */
 .ml-category-scroll {
   display: flex;
@@ -677,6 +720,85 @@
   color: #71717a;
   line-height: 1.65;
   white-space: pre-wrap;
+}
+
+/* ── 오디오 플레이어 ── */
+.ml-audio-player {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: rgba(139, 92, 246, 0.07);
+  border: 1px solid rgba(139, 92, 246, 0.2);
+  border-radius: 14px;
+  padding: 12px 14px;
+}
+
+.ml-audio-play-btn {
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: none;
+  background: linear-gradient(135deg, #8B5CF6, #EC4899);
+  color: #fff;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.15s, opacity 0.15s;
+}
+
+.ml-audio-play-btn:hover {
+  transform: scale(1.07);
+  opacity: 0.9;
+}
+
+.ml-audio-play-btn:active {
+  transform: scale(0.95);
+}
+
+.ml-audio-progress-wrap {
+  flex: 1;
+  padding: 8px 0;
+  cursor: pointer;
+}
+
+.ml-audio-progress-track {
+  position: relative;
+  height: 4px;
+  background: #2e2e3e;
+  border-radius: 4px;
+  overflow: visible;
+}
+
+.ml-audio-progress-fill {
+  position: absolute;
+  left: 0;
+  top: 0;
+  height: 100%;
+  background: linear-gradient(to right, #8B5CF6, #EC4899);
+  border-radius: 4px;
+  transition: width 0.1s linear;
+}
+
+.ml-audio-progress-thumb {
+  position: absolute;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #c4b5fd;
+  box-shadow: 0 0 0 2px rgba(139, 92, 246, 0.35);
+  transition: left 0.1s linear;
+}
+
+.ml-audio-time {
+  flex-shrink: 0;
+  font-size: 11px;
+  color: #71717a;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
 /* ── 편집 저장 바 ── */

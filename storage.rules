@@ -1,0 +1,35 @@
+// 말메 AI — Cloud Storage 보안 규칙
+//
+// 경로 구조:
+//   users/{uid}/memos/{fileName}
+//   예: users/abc123/memos/1719000000000.webm
+//
+// 정책:
+//   - 본인(uid 일치)만 read/write 가능
+//   - 업로드 제한: audio/* MIME 타입, 25MB 미만
+//   - 그 외 모든 경로는 기본 거부
+
+rules_version = '2';
+
+service firebase.storage {
+  match /b/{bucket}/o {
+
+    // 사용자별 메모 오디오 파일
+    match /users/{uid}/memos/{fileName} {
+      // 읽기: 본인만 허용
+      allow read: if request.auth != null
+                  && request.auth.uid == uid;
+
+      // 쓰기: 본인 + 오디오 파일 + 25MB 미만
+      allow write: if request.auth != null
+                   && request.auth.uid == uid
+                   && request.resource.contentType.matches('audio/.*')
+                   && request.resource.size < 25 * 1024 * 1024;
+    }
+
+    // 그 외 모든 경로 거부
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}
